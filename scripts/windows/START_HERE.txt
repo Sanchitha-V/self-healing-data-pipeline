@@ -1,0 +1,28 @@
+Self-Healing Data Pipeline Agent (SHPA) - how to run
+=====================================================
+
+1. Install Python 3.12 from https://www.python.org/downloads/
+   (on the first installer screen, tick "Add python.exe to PATH").
+
+2. Extract the zip to a SHORT folder, for example C:\SHPA (long paths such as deep inside
+   Downloads can break the install), then double-click  "scripts\windows\Start_SHPA.bat".
+   - The first run sets everything up (about 3-5 minutes, needs internet).
+   - The browser opens by itself at http://127.0.0.1:8000
+   - Keep the black window open while you use the app; close it to stop.
+
+3. Optional - Gemini AI repairs: open the ".env" file in this folder with Notepad,
+   put your key after GEMINI_API_KEY= (get one at https://aistudio.google.com/apikey),
+   save, and start again. Without a key the app runs fully offline.
+
+4. Optional - real NYC taxi data: create the folder data\tlc and put these two files in it:
+     https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet
+     https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
+   then in .env add the line:  SHPA_SOURCE=tlc:data/tlc/yellow_tripdata_2024-01.parquet
+
+Inside the app, the "User manual" tab explains every screen. A walkthrough for reviews is in docs\DEMO.md.
+
+Show it to another computer on the same network instead: run
+   .venv\Scripts\python run.py --fresh --host 0.0.0.0
+and open http://<this computer's IP>:8000 on the other one (find the IP with "ipconfig").
+
+

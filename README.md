@@ -6,15 +6,42 @@ An autonomous closed-loop recovery engine for streaming and micro-batch data pip
 
 Out-of-catalogue faults and patches failing differential equivalence are quarantined and escalated to an operator instead of corrupting downstream warehouse tables.
 
-```text
-trips_feed ─► ingest ─► upstream_contract ─► stg_trips ─► staging_suite ─► fct_trips ─► mart_zone_hourly
-                                                 ▲ (versioned, patchable)
-                                                 │
-   ┌─────────────── LangGraph Agent Loop ────────┴──────────────────────────────────────────────┐
-   │ detect ─► diagnose ─► retrieve (RAG) ─► generate ─► validate (sandbox) ─► canary ─► learn  │
-   │                                            ▲  retry     │ unknown / fail     │ rollback    │
-   │                                            └────────────┴─────────► escalate ◄─────────────┘
-   └────────────────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph PIPE["Micro-Batch Data Pipeline (DuckDB)"]
+        direction LR
+        P1["trips_feed"] --> P2["ingest"]
+        P2 --> P3["upstream_contract"]
+        P3 --> P4["stg_trips<br/>(versioned, patchable)"]
+        P4 --> P5["staging_suite<br/>(11 expectations)"]
+        P5 --> P6["fct_trips"]
+        P6 --> P7["mart_zone_hourly"]
+    end
+
+    subgraph AGENT["LangGraph Recovery State Machine"]
+        direction LR
+        D["detect<br/>(Rules + HGB + LOF)"] --> G1["diagnose"]
+        G1 --> R["retrieve<br/>(FAISS / TF-IDF)"]
+        R --> GEN["generate<br/>(Memory / Gemini / Playbook)"]
+        GEN -->|"patch ok"| VAL["validate<br/>(AST + python -I oracle)"]
+        GEN -->|"no patch"| ESC["escalate<br/>(Human Review)"]
+        VAL -->|"retry w/ feedback"| GEN
+        VAL -->|"pass >= 0.85"| DEP["deploy<br/>(Canary 1 -> 10 -> 50 -> 100%)"]
+        VAL -->|"unknown / fail"| ESC
+        DEP -->|"rollback"| ESC
+        ESC -->|"approved"| DEP
+        ESC -->|"rejected"| LRN["learn<br/>(FAISS + Report)"]
+        DEP -->|"promoted"| LRN
+    end
+
+    P3 -. "fault / drift signal" .-> D
+    P5 -. "contract failure" .-> D
+    DEP ==>|"promote patched transform"| P4
+
+    style P4 fill:#0f766e,stroke:#14b8a6,color:#ffffff
+    style VAL fill:#1d4ed8,stroke:#60a5fa,color:#ffffff
+    style ESC fill:#b45309,stroke:#f59e0b,color:#ffffff
+    style DEP fill:#15803d,stroke:#4ade80,color:#ffffff
 ```
 
 ## Problem Statement & Motivation

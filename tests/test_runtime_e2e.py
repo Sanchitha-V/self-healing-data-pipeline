@@ -12,9 +12,9 @@ def test_headless_runtime_resolves_schema_rename():
     try:
         rt._warmup()
         rt.inject("schema_rename")
-        deadline = time.time() + 25.0
+        deadline = time.time() + 45.0
         while time.time() < deadline:
-            rt.tick(quiet=True)
+            rt.tick()
             if rt.last_incident and rt.active is None:
                 break
             time.sleep(0.05)

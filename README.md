@@ -1,5 +1,7 @@
 # SHPA: Autonomous Self-Healing Data Pipelines via Differential Shadow Validation and Novelty-Gated Fault Recovery
 
+[![CI](https://github.com/Sanchitha-V/self-healing-data-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Sanchitha-V/self-healing-data-pipeline/actions/workflows/ci.yml) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 **`Python 3.12` · `LangGraph` · `DuckDB` · `scikit-learn (HGB + LOF)` · `FAISS` · `Gemini API` · `FastAPI` · `React` · `TypeScript`**
 
 An autonomous closed-loop recovery engine for streaming and micro-batch data pipelines. SHPA detects upstream schema and distributional faults, synthesizes candidate Python transform patches through retrieval-augmented generation and deterministic playbooks, validates safety against historical known-good batches as a differential oracle inside an AST-restricted subprocess sandbox, and rolls out verified repairs through progressive hash-partitioned canaries with automatic rollback.
